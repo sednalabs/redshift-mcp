@@ -53,35 +53,18 @@ package-specific acceptance. The unused scaffold exception for
 `webpki-root-certs` was removed because that package is absent from this lockfile.
 Source restrictions and all advisory checks remain in force.
 
-## Temporary Chrono maintenance exception
+## Chrono maintenance migration (Ops w19008)
 
-PR1 explicitly adopts the existing SednaLabs maintenance exception tracked under
-**Ops w19008 (parent w19007)**. It covers only
-[RUSTSEC-2026-0543](https://rustsec.org/advisories/RUSTSEC-2026-0543.html), the
-informational unmaintained notice issued on 2026-11-17, and only the locked
-`chrono` **0.4.45** version. There is no patched version of that maintenance
-notice. The Redshift lockfile's direct Chrono dependents are RMCP, schemars and
-cbor-diag, so removal requires coordinated upstream dependency changes.
+The previous exact-version maintenance exception for
+[RUSTSEC-2026-0543](https://rustsec.org/advisories/RUSTSEC-2026-0543.html)
+is removed, not renewed. The toolkit and paired RMCP runtime/macros now use
+immutable qualified revisions; the published cbor-diag 0.1.13 release
+uses Jiff rather than Chrono. AWS SDK test-util and capture/replay fixtures
+remain unchanged. No new dependency source is permitted.
 
-The decision is owned by **SednaLabs maintainers**, was recorded on **2026-11-18**,
-and expires on **2026-12-18 at 00:00 UTC**. Track migration to maintained upstream
-dependencies and removal of the exception under the same work item. This
-repository's adoption is explicit; toolkit templates remain exception-free.
-
-The exact record lives in `.cargo/advisory-exceptions.toml`. Its advisory ID must
-match the entries in both `.cargo/audit.toml` and `deny.toml`. Before dependency
-tools run, `scripts/advisory_exception_check.py` checks ownership, tracking,
-the primary source, exact locked versions and UTC expiry. Hosted CI runs this
-preflight even when dependency changes are otherwise irrelevant, and the final
-governance job fails if the preflight fails.
-
-This does not waive new vulnerabilities or unrelated advisories. Cargo-deny
-checks and `cargo audit --deny warnings` remain enabled. A changed or removed
-Chrono version requires reassessing or removing its record; an expired record
-fails closed. The checker tests cover expiry boundaries, missing ownership,
-version changes, mismatched ignores and malformed records:
-
-```bash
-python3 scripts/advisory_exception_check.py
-python3 -m unittest discover -s scripts -p test_advisory_exception_check.py
-```
+The committed Cargo-generated lockfile contains no Chrono package. Verify
+the complete lock and all-feature metadata, then run the normal blocking
+audit/deny and Rust validation lanes. The exception preflight and its tests
+remain active. Do not restore the old exception or roll back to a Chrono
+dependency graph; use a reviewed maintained replacement if remediation
+requires further changes.
